@@ -1,12 +1,15 @@
 # Voluntariado IFRS
 
-Sistema monolítico para gerenciamento de ações de voluntariado (campanhas de doação, arrecadação de alimentos, mutirões ambientais) e de voluntários. Back-end em **Node.js/Express** com **MySQL**, front-end em **React** (Vite).
+Sistema para gerenciamento de ações de voluntariado (campanhas de doação, arrecadação de alimentos, mutirões ambientais) e de voluntários, dividido em duas pastas:
+
+- `backend/`: API em **Node.js/Express** com **MySQL** e autenticação JWT (porta 3000, documentação Swagger em `/api-docs`);
+- `frontend/`: interface em **React** (Vite, porta 5173), que consome a API em `http://localhost:3000`.
 
 ## 1. Preparação
 
-Execute o arquivo `database.sql` no MySQL.
+Execute o arquivo `backend/database.sql` no MySQL.
 
-Ajuste  o arquivo `.env` de acordo com suas configurações:
+Crie ou ajuste o arquivo `backend/.env` de acordo com suas configurações:
 
 ```env
 DB_HOST=
@@ -18,20 +21,18 @@ PORT=3000
 JWT_SECRET=sua_chave_secreta
 ```
 
-Instale as dependências:
+Instale as dependências e suba cada parte em um terminal.
+
+Terminal 1 (back-end):
 
 ```bash
-npm install
+cd backend && npm install && npm run dev
 ```
 
-Execute em 2 terminais os seguintes comandos para subir o front e o backend:
+Terminal 2 (front-end):
 
 ```bash
-npm run dev:frontend
-```
-
-```bash
-npm run dev:backend
+cd frontend && npm install && npm run dev
 ```
 
 ## 2. Usuários iniciais
@@ -65,7 +66,7 @@ As operações POST, PUT e DELETE de eventos também utilizam
 
 Use o arquivo:
 
-`src/tests/tests.rest`
+`backend/src/tests/tests.rest`
 
 Depois do login, copie os tokens para as variáveis `tokenUser` e `tokenAdmin`
 no início do arquivo.
