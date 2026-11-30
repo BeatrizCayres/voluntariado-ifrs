@@ -9,9 +9,9 @@
 class DashboardController {
   /**
    * Painel do usuário autenticado
-   * @param {import('express').Request} req - Requisição com req.user
-   * @param {import('express').Response} res - Resposta Express
-   * @returns {import('express').Response} Mensagem, e-mail e papel do usuário
+   * @param {Object} req - Requisição com req.user
+   * @param {Object} res - Resposta Express
+   * @returns {Object} Mensagem, e-mail e papel do usuário
    */
   static dashboard(req, res) {
     return res.status(200).json({
@@ -23,9 +23,9 @@ class DashboardController {
 
   /**
    * Painel administrativo (somente admins)
-   * @param {import('express').Request} req - Requisição com req.user
-   * @param {import('express').Response} res - Resposta Express
-   * @returns {import('express').Response} Mensagem, e-mail e papel do usuário
+   * @param {Object} req - Requisição com req.user
+   * @param {Object} res - Resposta Express
+   * @returns {Object} Mensagem, e-mail e papel do usuário
    */
   static admin(req, res) {
     return res.status(200).json({

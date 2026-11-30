@@ -3,6 +3,7 @@
  * @description Controlador das rotas de eventos. Recebe a requisição, chama o EventService e monta a resposta HTTP.
  */
 const EventService = require('../services/eventService');
+const logger = require('../config/logger');
 
 /**
  * @class EventsController
@@ -10,9 +11,9 @@ const EventService = require('../services/eventService');
 class EventsController {
   /**
    * Lista eventos, podem ser filtrados por categoria
-   * @param {import('express').Request} req - Query opcional: category
-   * @param {import('express').Response} res - Resposta Express
-   * @returns {Promise<import('express').Response>} Lista de eventos
+   * @param {Object} req - Query opcional: category
+   * @param {Object} res - Resposta Express
+   * @returns {Promise<Object>} Lista de eventos
    */
   static async getAll(req, res) {
     try {
@@ -20,6 +21,7 @@ class EventsController {
 
       return res.status(200).json(events);
     } catch (error) {
+      logger.error('Erro ao consultar eventos', error);
       return res.status(500).json({
         message: 'Erro ao consultar eventos',
         error: error.message,
@@ -29,9 +31,9 @@ class EventsController {
 
   /**
    * Consulta um evento pelo ID
-   * @param {import('express').Request} req - Parâmetro id
-   * @param {import('express').Response} res - Resposta Express
-   * @returns {Promise<import('express').Response>} Evento encontrado
+   * @param {Object} req - Parâmetro id
+   * @param {Object} res - Resposta Express
+   * @returns {Promise<Object>} Evento encontrado
    */
   static async getById(req, res) {
     try {
@@ -43,6 +45,7 @@ class EventsController {
         return res.status(404).json({ message: error.message });
       }
 
+      logger.error('Erro ao consultar evento', error);
       return res.status(500).json({
         message: 'Erro ao consultar evento',
         error: error.message,
@@ -52,9 +55,9 @@ class EventsController {
 
   /**
    * Cadastra um novo evento (somente admins)
-   * @param {import('express').Request} req - Corpo com os dados do evento
-   * @param {import('express').Response} res - Resposta Express
-   * @returns {Promise<import('express').Response>} Mensagem e ID criado
+   * @param {Object} req - Corpo com os dados do evento
+   * @param {Object} res - Resposta Express
+   * @returns {Promise<Object>} Mensagem e ID criado
    */
   static async create(req, res) {
     try {
@@ -66,6 +69,7 @@ class EventsController {
         return res.status(400).json({ message: error.message });
       }
 
+      logger.error('Erro ao cadastrar evento', error);
       return res.status(500).json({
         message: 'Erro ao cadastrar evento',
         error: error.message,
@@ -75,9 +79,9 @@ class EventsController {
 
   /**
    * Atualiza um evento (somente admins)
-   * @param {import('express').Request} req - Parâmetro id e corpo com os dados
-   * @param {import('express').Response} res - Resposta Express
-   * @returns {Promise<import('express').Response>} Mensagem de sucesso
+   * @param {Object} req - Parâmetro id e corpo com os dados
+   * @param {Object} res - Resposta Express
+   * @returns {Promise<Object>} Mensagem de sucesso
    */
   static async update(req, res) {
     try {
@@ -97,6 +101,7 @@ class EventsController {
         return res.status(409).json({ message: error.message });
       }
 
+      logger.error('Erro ao atualizar evento', error);
       return res.status(500).json({
         message: 'Erro ao atualizar evento',
         error: error.message,
@@ -106,9 +111,9 @@ class EventsController {
 
   /**
    * Exclui um evento (somente admins)
-   * @param {import('express').Request} req - Parâmetro id
-   * @param {import('express').Response} res - Resposta Express
-   * @returns {Promise<import('express').Response>} Mensagem de sucesso
+   * @param {Object} req - Parâmetro id
+   * @param {Object} res - Resposta Express
+   * @returns {Promise<Object>} Mensagem de sucesso
    */
   static async remove(req, res) {
     try {
@@ -120,6 +125,7 @@ class EventsController {
         return res.status(404).json({ message: error.message });
       }
 
+      logger.error('Erro ao excluir evento', error);
       return res.status(500).json({
         message: 'Erro ao excluir evento',
         error: error.message,
@@ -129,9 +135,9 @@ class EventsController {
 
   /**
    * Lista os voluntários inscritos em um evento
-   * @param {import('express').Request} req - Parâmetro id
-   * @param {import('express').Response} res - Resposta Express
-   * @returns {Promise<import('express').Response>} Lista de voluntários inscritos
+   * @param {Object} req - Parâmetro id
+   * @param {Object} res - Resposta Express
+   * @returns {Promise<Object>} Lista de voluntários inscritos
    */
   static async getVolunteers(req, res) {
     try {
@@ -143,6 +149,7 @@ class EventsController {
         return res.status(404).json({ message: error.message });
       }
 
+      logger.error('Erro ao consultar voluntários do evento', error);
       return res.status(500).json({
         message: 'Erro ao consultar voluntários do evento',
         error: error.message,
@@ -152,9 +159,9 @@ class EventsController {
 
   /**
    * Inscreve um voluntário em um evento, respeitando a capacidade
-   * @param {import('express').Request} req - Parâmetro id e corpo com volunteer_id
-   * @param {import('express').Response} res - Resposta Express
-   * @returns {Promise<import('express').Response>} Mensagem de sucesso
+   * @param {Object} req - Parâmetro id e corpo com volunteer_id
+   * @param {Object} res - Resposta Express
+   * @returns {Promise<Object>} Mensagem de sucesso
    */
   static async registerVolunteer(req, res) {
     try {
@@ -180,6 +187,7 @@ class EventsController {
         return res.status(409).json({ message: error.message });
       }
 
+      logger.error('Erro ao inscrever voluntário no evento', error);
       return res.status(500).json({
         message: 'Erro ao inscrever voluntário no evento',
         error: error.message,

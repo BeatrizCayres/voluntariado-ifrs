@@ -3,6 +3,7 @@
  * @description Controlador das rotas de voluntários. Recebe a requisição, chama o VolunteerService e monta a resposta HTTP.
  */
 const VolunteerService = require('../services/volunteerService');
+const logger = require('../config/logger');
 
 /**
  * @class VolunteersController
@@ -10,9 +11,9 @@ const VolunteerService = require('../services/volunteerService');
 class VolunteersController {
   /**
    * Lista todos os voluntários
-   * @param {import('express').Request} req - Requisição Express
-   * @param {import('express').Response} res - Resposta Express
-   * @returns {Promise<import('express').Response>} Lista de voluntários
+   * @param {Object} req - Requisição Express
+   * @param {Object} res - Resposta Express
+   * @returns {Promise<Object>} Lista de voluntários
    */
   static async getAll(req, res) {
     try {
@@ -20,6 +21,7 @@ class VolunteersController {
 
       return res.status(200).json(volunteers);
     } catch (error) {
+      logger.error('Erro ao consultar voluntários', error);
       return res.status(500).json({
         message: 'Erro ao consultar voluntários',
         error: error.message,
@@ -29,9 +31,9 @@ class VolunteersController {
 
   /**
    * Consulta um voluntário pelo ID
-   * @param {import('express').Request} req - Parâmetro id
-   * @param {import('express').Response} res - Resposta Express
-   * @returns {Promise<import('express').Response>} Voluntário encontrado
+   * @param {Object} req - Parâmetro id
+   * @param {Object} res - Resposta Express
+   * @returns {Promise<Object>} Voluntário encontrado
    */
   static async getById(req, res) {
     try {
@@ -43,6 +45,7 @@ class VolunteersController {
         return res.status(404).json({ message: error.message });
       }
 
+      logger.error('Erro ao consultar voluntário', error);
       return res.status(500).json({
         message: 'Erro ao consultar voluntário',
         error: error.message,
@@ -52,9 +55,9 @@ class VolunteersController {
 
   /**
    * Cadastra um novo voluntário
-   * @param {import('express').Request} req - Corpo com name, email e telephone
-   * @param {import('express').Response} res - Resposta Express
-   * @returns {Promise<import('express').Response>} Mensagem e ID criado
+   * @param {Object} req - Corpo com name, email e telephone
+   * @param {Object} res - Resposta Express
+   * @returns {Promise<Object>} Mensagem e ID criado
    */
   static async create(req, res) {
     try {
@@ -70,6 +73,7 @@ class VolunteersController {
         return res.status(409).json({ message: error.message });
       }
 
+      logger.error('Erro ao cadastrar voluntário', error);
       return res.status(500).json({
         message: 'Erro ao cadastrar voluntário',
         error: error.message,
@@ -79,9 +83,9 @@ class VolunteersController {
 
   /**
    * Atualiza um voluntário
-   * @param {import('express').Request} req - Parâmetro id e corpo com os dados
-   * @param {import('express').Response} res - Resposta Express
-   * @returns {Promise<import('express').Response>} Mensagem de sucesso
+   * @param {Object} req - Parâmetro id e corpo com os dados
+   * @param {Object} res - Resposta Express
+   * @returns {Promise<Object>} Mensagem de sucesso
    */
   static async update(req, res) {
     try {
@@ -101,6 +105,7 @@ class VolunteersController {
         return res.status(409).json({ message: error.message });
       }
 
+      logger.error('Erro ao atualizar voluntário', error);
       return res.status(500).json({
         message: 'Erro ao atualizar voluntário',
         error: error.message,
@@ -110,9 +115,9 @@ class VolunteersController {
 
   /**
    * Exclui um voluntário
-   * @param {import('express').Request} req - Parâmetro id
-   * @param {import('express').Response} res - Resposta Express
-   * @returns {Promise<import('express').Response>} Mensagem de sucesso
+   * @param {Object} req - Parâmetro id
+   * @param {Object} res - Resposta Express
+   * @returns {Promise<Object>} Mensagem de sucesso
    */
   static async remove(req, res) {
     try {
@@ -124,6 +129,7 @@ class VolunteersController {
         return res.status(404).json({ message: error.message });
       }
 
+      logger.error('Erro ao excluir voluntário', error);
       return res.status(500).json({
         message: 'Erro ao excluir voluntário',
         error: error.message,
