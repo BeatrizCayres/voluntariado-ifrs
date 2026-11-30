@@ -15,15 +15,15 @@ class UserService {
   /**
    * Registra novo usuário
    * @param {Object} user - Dados do usuário
-   * @param {string} user.email
-   * @param {string} user.password
-   * @param {string} user.role
+   * @param {string} user.email - E-mail
+   * @param {string} user.password - Senha em texto puro (é criptografada antes de gravar)
+   * @param {string} user.role - Papel ('user' ou 'admin')
    * @returns {Promise<Object>} Resultado do registro
    * @throws {Error} Se usuário já existe
    */
   static async registerUser(user) {
     const { email, password, role } = user;
-    // Verifica se o e-mail já está cadastrado
+
     const existing = await UserModel.findByEmail(email);
     if (existing) {
       throw new Error('Usuário já existe');
@@ -41,14 +41,13 @@ class UserService {
   // Método para autenticar o usuário e gerar token JWT
   /**
    * Autentica usuário e gera token JWT
-   * @param {Object} params
-   * @param {string} params.email
-   * @param {string} params.password
+   * @param {Object} params - Credenciais enviadas no login
+   * @param {string} params.email - E-mail
+   * @param {string} params.password - Senha em texto puro
    * @returns {Promise<{token: string, user: {email: string, role: string}}>} Token JWT e dados do usuário
    * @throws {Error} Se usuário não encontrado ou senha inválida
    */
   static async loginUser({ email, password }) {
-
     const user = await UserModel.findByEmail(email);
     if (!user) {
       throw new Error('Usuário não encontrado');
