@@ -2,6 +2,7 @@ const express = require('express');
 const { specs, swaggerUi } = require('./config/swagger');
 const cors = require('cors');
 const helmet = require('helmet');
+const requestLogger = require('./middlewares/requestLogger');
 
 const authRoutes = require('./routes/auth.routes');
 const eventsRoutes = require('./routes/events.routes');
@@ -14,6 +15,7 @@ const app = express();
 app.use(cors());
 app.use(helmet());
 app.use(express.json());
+app.use(requestLogger);
 
 app.get('/.well-known/appspecific/com.chrome.devtools.json', (req, res) => {
   res.sendStatus(204);
