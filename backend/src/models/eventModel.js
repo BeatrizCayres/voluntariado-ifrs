@@ -2,7 +2,7 @@
  * @module models/EventModel
  * @description Camada de acesso a dados para eventos
  */
-const db = require('../config/database');
+const prisma = require('../config/prisma');
 
 /**
  * @class EventModel
@@ -10,85 +10,95 @@ const db = require('../config/database');
 class EventModel {
   /**
    * Lista eventos
-   * @param {string} [category]
-   * @returns {Promise<Array<Object>>}
+   * @param {string} [category] - Categoria para filtrar (opcional)
+   * @returns {Promise<Array<Object>>} Eventos ordenados pela data
    */
   static async findAll(category) {
-    // A consulta muda somente se o usuario digita uma categoria
     if (category) {
-      const [rows] = await db.query('SELECT * FROM events WHERE category = ? ORDER BY eventDate', [
-        category,
-      ]);
-
-      return rows;
+      return prisma.event.findMany({
+        where: { category },
+        orderBy: { eventDate: 'asc' },
+      });
     }
 
-    const [rows] = await db.query('SELECT * FROM events ORDER BY eventDate');
-
-    return rows;
+    return prisma.event.findMany({ orderBy: { eventDate: 'asc' } });
   }
 
   /**
    * Busca evento por ID
-   * @param {number|string} id
-   * @returns {Promise<Object|null>}
+   * @param {number|string} id - ID do evento
+   * @returns {Promise<Object|undefined>} Evento encontrado, ou undefined se não existir
    */
   static async findById(id) {
-    const [rows] = await db.query('SELECT * FROM events WHERE id = ?', [id]);
+    const eventId = Number(id);
 
-    return rows[0];
+    if (!Number.isInteger(eventId)) {
+      return undefined;
+    }
+
+    const event = await prisma.event.findUnique({ where: { id: eventId } });
+
+    return event ?? undefined;
   }
 
   /**
    * Cria evento
-   * @param {Object} event
+   * @param {Object} event - Dados do evento
+   * @param {string} event.name - Nome
+   * @param {string} event.category - Categoria
+   * @param {string} event.location - Local
+   * @param {string} event.eventDate - Data no formato AAAA-MM-DD
+   * @param {number|string} event.capacity - Número máximo de voluntários
    * @returns {Promise<number>} ID inserido
    */
   static async create(event) {
     const { name, category, location, eventDate, capacity } = event;
 
-    const [result] = await db.query(
-      `INSERT INTO events
-        (name, category, location, eventDate, capacity)
-       VALUES (?, ?, ?, ?, ?)`,
-      [name, category, location, eventDate, capacity],
-    );
+    const created = await prisma.event.create({
+      data: {
+        name,
+        category,
+        location,
+        eventDate: new Date(eventDate),
+        capacity: Number(capacity),
+      },
+    });
 
-    return result.insertId;
+    return created.id;
   }
 
   /**
    * Atualiza evento
-   * @param {number|string} id
-   * @param {Object} event
+   * @param {number|string} id - ID do evento
+   * @param {Object} event - Dados atualizados (mesmos campos do create)
    * @returns {Promise<number>} Linhas afetadas
    */
   static async update(id, event) {
     const { name, category, location, eventDate, capacity } = event;
 
-    const [result] = await db.query(
-      `UPDATE events
-       SET name = ?,
-           category = ?,
-           location = ?,
-           eventDate = ?,
-           capacity = ?
-       WHERE id = ?`,
-      [name, category, location, eventDate, capacity, id],
-    );
+    const result = await prisma.event.updateMany({
+      where: { id: Number(id) },
+      data: {
+        name,
+        category,
+        location,
+        eventDate: new Date(eventDate),
+        capacity: Number(capacity),
+      },
+    });
 
-    return result.affectedRows;
+    return result.count;
   }
 
   /**
    * Exclui evento
-   * @param {number|string} id
+   * @param {number|string} id - ID do evento
    * @returns {Promise<number>} Linhas afetadas
    */
   static async delete(id) {
-    const [result] = await db.query('DELETE FROM events WHERE id = ?', [id]);
+    const result = await prisma.event.deleteMany({ where: { id: Number(id) } });
 
-    return result.affectedRows;
+    return result.count;
   }
 }
 

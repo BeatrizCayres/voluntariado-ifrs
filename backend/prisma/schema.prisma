@@ -1,0 +1,60 @@
+// Schema do Prisma: espelha as tabelas do database.sql (users, events, volunteers e event_volunteers)
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+// Usuários que fazem login no sistema (papel 'user' ou 'admin')
+model User {
+  id         Int      @id @default(autoincrement())
+  email      String   @unique @db.VarChar(255)
+  password   String   @db.VarChar(255)
+  role       String   @default("user") @db.VarChar(50)
+  created_at DateTime @default(now()) @db.Timestamp(0)
+
+  @@map("users")
+}
+
+// Eventos de voluntariado; capacity é o número máximo de voluntários inscritos
+model Event {
+  id              Int              @id @default(autoincrement())
+  name            String           @db.VarChar(150)
+  category        String           @db.VarChar(100)
+  location        String           @db.VarChar(150)
+  eventDate       DateTime         @db.Date
+  capacity        Int
+  created_at      DateTime         @default(now()) @db.Timestamp(0)
+  eventVolunteers EventVolunteer[]
+
+  @@map("events")
+}
+
+// Voluntários cadastrados
+model Volunteer {
+  id              Int              @id @default(autoincrement())
+  email           String           @unique @db.VarChar(255)
+  name            String           @db.VarChar(255)
+  telephone       String           @db.VarChar(20)
+  created_at      DateTime         @default(now()) @db.Timestamp(0)
+  eventVolunteers EventVolunteer[]
+
+  @@map("volunteers")
+}
+
+// Inscrições de voluntários em eventos
+model EventVolunteer {
+  event_id     Int
+  volunteer_id Int
+  created_at   DateTime  @default(now()) @db.Timestamp(0)
+  event        Event     @relation(fields: [event_id], references: [id], onDelete: Cascade, map: "fk_event_volunteers_event")
+  volunteer    Volunteer @relation(fields: [volunteer_id], references: [id], onDelete: Cascade, map: "fk_event_volunteers_volunteer")
+
+  @@id([event_id, volunteer_id])
+  @@index([volunteer_id], map: "fk_event_volunteers_volunteer")
+  @@map("event_volunteers")
+}

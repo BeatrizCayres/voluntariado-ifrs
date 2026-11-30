@@ -2,7 +2,7 @@
  * @module models/EventVolunteerModel
  * @description Camada de acesso a dados das inscrições de voluntários em eventos
  */
-const db = require('../config/database');
+const prisma = require('../config/prisma');
 
 /**
  * @class EventVolunteerModel
@@ -14,27 +14,26 @@ class EventVolunteerModel {
    * @returns {Promise<number>} Quantidade de inscritos
    */
   static async countByEvent(eventId) {
-    const [rows] = await db.query(
-      'SELECT COUNT(*) AS total FROM event_volunteers WHERE event_id = ?',
-      [eventId],
-    );
-
-    return Number(rows[0].total);
+    return prisma.eventVolunteer.count({ where: { event_id: Number(eventId) } });
   }
 
   /**
    * Verifica se o voluntário já está inscrito no evento
    * @param {number|string} eventId - ID do evento
    * @param {number|string} volunteerId - ID do voluntário
-   * @returns {Promise<boolean>}
+   * @returns {Promise<boolean>} true se a inscrição já existe
    */
   static async exists(eventId, volunteerId) {
-    const [rows] = await db.query(
-      'SELECT 1 FROM event_volunteers WHERE event_id = ? AND volunteer_id = ?',
-      [eventId, volunteerId],
-    );
+    const registration = await prisma.eventVolunteer.findUnique({
+      where: {
+        event_id_volunteer_id: {
+          event_id: Number(eventId),
+          volunteer_id: Number(volunteerId),
+        },
+      },
+    });
 
-    return rows.length > 0;
+    return registration !== null;
   }
 
   /**
@@ -44,28 +43,25 @@ class EventVolunteerModel {
    * @returns {Promise<void>}
    */
   static async add(eventId, volunteerId) {
-    await db.query('INSERT INTO event_volunteers (event_id, volunteer_id) VALUES (?, ?)', [
-      eventId,
-      volunteerId,
-    ]);
+    await prisma.eventVolunteer.create({
+      data: {
+        event_id: Number(eventId),
+        volunteer_id: Number(volunteerId),
+      },
+    });
   }
 
   /**
    * Lista os voluntários inscritos em um evento
    * @param {number|string} eventId - ID do evento
-   * @returns {Promise<Array<Object>>}
+   * @returns {Promise<Array<Object>>} Voluntários (id, name, email, telephone) ordenados pelo nome
    */
   static async findVolunteersByEvent(eventId) {
-    const [rows] = await db.query(
-      `SELECT v.id, v.name, v.email, v.telephone
-       FROM event_volunteers ev
-       JOIN volunteers v ON v.id = ev.volunteer_id
-       WHERE ev.event_id = ?
-       ORDER BY v.name`,
-      [eventId],
-    );
-
-    return rows;
+    return prisma.volunteer.findMany({
+      where: { eventVolunteers: { some: { event_id: Number(eventId) } } },
+      select: { id: true, name: true, email: true, telephone: true },
+      orderBy: { name: 'asc' },
+    });
   }
 }
 

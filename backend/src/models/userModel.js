@@ -2,7 +2,7 @@
  * @module models/UserModel
  * @description Camada de acesso a dados para usuários
  */
-const db = require('../config/database');
+const prisma = require('../config/prisma');
 
 /**
  * @class UserModel
@@ -10,33 +10,35 @@ const db = require('../config/database');
 class UserModel {
   /**
    * Busca usuário por email
-   * @param {string} email
-   * @returns {Promise<Object|null>}
+   * @param {string} email - E-mail do usuário
+   * @returns {Promise<Object|undefined>} Usuário encontrado, ou undefined se não existir
    */
   static async findByEmail(email) {
-    const [rows] = await db.query('SELECT * FROM users WHERE email = ?', [email]);
+    if (!email) {
+      return undefined;
+    }
 
-    return rows[0];
+    const user = await prisma.user.findUnique({ where: { email } });
+
+    return user ?? undefined;
   }
 
   /**
    * Cria usuário
-   * @param {Object} user
-   * @param {string} user.email
-   * @param {string} user.password
-   * @param {string} user.role
+   * @param {Object} user - Dados do usuário
+   * @param {string} user.email - E-mail
+   * @param {string} user.password - Senha já criptografada com bcrypt
+   * @param {string} user.role - Papel ('user' ou 'admin')
    * @returns {Promise<number>} ID inserido
    */
   static async create(user) {
     const { email, password, role } = user;
 
-    const [result] = await db.query('INSERT INTO users (email, password, role) VALUES (?, ?, ?)', [
-      email,
-      password,
-      role,
-    ]);
+    const created = await prisma.user.create({
+      data: { email, password, role },
+    });
 
-    return result.insertId;
+    return created.id;
   }
 }
 
