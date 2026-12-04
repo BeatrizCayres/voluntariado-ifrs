@@ -4,7 +4,7 @@ const { Builder, By, until } = require('selenium-webdriver');
 const chrome = require('selenium-webdriver/chrome');
 const firefox = require('selenium-webdriver/firefox');
 
-const FRONTEND_URL = 'http://localhost:5174';
+const FRONTEND_URL = 'http://localhost:5173';
 const BROWSER = 'firefox';
 const HEADLESS = false;
 const VALID_EMAIL = 'admin@ifrs.edu.br';

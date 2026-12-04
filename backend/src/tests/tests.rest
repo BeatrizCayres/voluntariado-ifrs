@@ -1,6 +1,6 @@
 @baseURL = http://localhost:3000
-@tokenUser = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6InVzdWFyaW9AaWZycy5lZHUuYnIiLCJyb2xlIjoidXNlciIsImlhdCI6MTc5MjM0NTA0MSwiZXhwIjoxNzkyMzQ4NjQxfQ.Gu3y3EPToOdQc2eO5k5Xe7sO38QRRnXuxQHpU6_RQzA
-@tokenAdmin = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImFkbWluQGlmcnMuZWR1LmJyIiwicm9sZSI6ImFkbWluIiwiaWF0IjoxNzkyMzQ1MDE1LCJleHAiOjE3OTIzNDg2MTV9.naYtLXj4JtOtsZAaHeg0Z9YCzM8bKQh53biJl2iljdA
+@tokenUser = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6InVzdWFyaW9AaWZycy5lZHUuYnIiLCJyb2xlIjoidXNlciIsImlhdCI6MTc5NjA3MTM5OCwiZXhwIjoxNzk2MDc0OTk4fQ.JIhFewpk-9A5QtlwAFq0rgcoK1PjhLE-GJAG7Po3vbs
+@tokenAdmin = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImFkbWluQGlmcnMuZWR1LmJyIiwicm9sZSI6ImFkbWluIiwiaWF0IjoxNzk2MDcxNDE3LCJleHAiOjE3OTYwNzUwMTd9.njS3tHtu-2C1oMqiBqQRQWDIktHgxIOk6BiOxTCWPPw
 
 ### Login usuário comum
 POST {{baseURL}}/auth/login
@@ -104,8 +104,8 @@ Authorization: Bearer {{tokenUser}}
 Content-Type: application/json
 
 {
-  "name": "Maria Silva",
-  "email": "maria@gmail.com",
+  "name": "Ana Silva",
+  "email": "anasilv@gmail.com",
   "telephone": "(54) 98888-7777"
 }
 
@@ -115,7 +115,7 @@ Authorization: Bearer {{tokenUser}}
 Content-Type: application/json
 
 {
-  "volunteer_id": 1
+  "volunteer_id": 12
 }
 
 ### Inscrever o mesmo voluntário de novo no evento
@@ -124,7 +124,7 @@ Authorization: Bearer {{tokenUser}}
 Content-Type: application/json
 
 {
-  "volunteer_id": 1
+  "volunteer_id": 12
 }
 
 ### Inscrever segundo voluntário no evento com capacidade 2
@@ -133,7 +133,7 @@ Authorization: Bearer {{tokenUser}}
 Content-Type: application/json
 
 {
-  "volunteer_id": 2
+  "volunteer_id": 9
 }
 
 ### Inscrever terceiro voluntário em evento lotado (capacidade 2) - 409
@@ -142,9 +142,9 @@ Authorization: Bearer {{tokenUser}}
 Content-Type: application/json
 
 {
-  "volunteer_id": 3
+  "volunteer_id": 7
 }
 
 ### Excluir voluntário
-DELETE {{baseURL}}/volunteers/2
+DELETE {{baseURL}}/volunteers/14
 Authorization: Bearer {{tokenUser}}
